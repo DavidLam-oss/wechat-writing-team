@@ -207,7 +207,7 @@ TinyPNG 压缩（`tinify.api_key`）和腾讯云 COS 上传（`cos.*`）为**可
 
 | 项目 | 说明 |
 |:--|:--|
-| [obsidian-wechat-converter](https://github.com/DavidLam-oss/obsidian-wechat-converter) | Obsidian 公众号排版与多平台发布插件。Markdown 转公众号 HTML、同步飞书云文档，并把草稿发往小红书 / 知乎 / 今日头条等平台 |
+| [obsidian-wechat-converter](https://github.com/DavidLam-oss/obsidian-wechat-converter) | Obsidian 公众号排版与多平台发布插件（已上架官方社区市场，**41K+ 下载 / 390+ Star**）。把写好的 Markdown 一键转为公众号内联样式 HTML（支持自定义 CSS、卡片模式、公式、代码块、本地图片、GIF 与 Mermaid），直接推送到公众号草稿箱，并同步飞书云文档及分发至小红书、知乎、今日头条、微博、B 站等平台 |
 | [openxiaoweibox](https://github.com/DavidLam-oss/openxiaoweibox) | 开放文章库。Obsidian 系统教程 106 篇、AI 工作流实战 57 篇，以及随笔复盘 |
 
 一条完整链路是：**本仓库的 Skill 写稿 → 导出 Markdown → converter 排版并发布**。
@@ -228,7 +228,7 @@ TinyPNG 压缩（`tinify.api_key`）和腾讯云 COS 上传（`cos.*`）为**可
 白天做需求分析，业余把重复的脑力消耗固化成流水线。这套 Skill 是「**SOP is Soul**」的一次实践：写公众号原本要在十几个工具之间来回搬运，现在是一条能跑通的流水线。
 
 - 文章库：[openxiaoweibox](https://github.com/DavidLam-oss/openxiaoweibox)
-- 相关工具：[obsidian-wechat-converter](https://github.com/DavidLam-oss/obsidian-wechat-converter)
+- 相关工具：[obsidian-wechat-converter](https://github.com/DavidLam-oss/obsidian-wechat-converter) —— 我自研的 Obsidian 公众号排版与多平台发布插件（社区市场 **41K+ 下载 / 390+ Star**）。本仓库负责把文章写好、把图配齐，它负责最后一步「少复制粘贴一次」：自动解析 Markdown（含数学公式、代码块、Mermaid、GIF 与本地图片），支持自定义 CSS 与卡片模式，一键同步到微信公众号草稿箱、飞书云文档，以及小红书 / 知乎 / 今日头条等平台。
 - 遇到问题或有建议，欢迎到 [Issues](https://github.com/DavidLam-oss/wechat-writing-team/issues) 留言。
 
 ---
