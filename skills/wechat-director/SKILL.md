@@ -55,6 +55,7 @@ parameters:
 
 **输出交付物**：支持同级目录 `Storyboard.md`（人类审阅友好）或结构化 `storyboard.json`（零正则解析风险），Prompt 采用面向现代模型的**自然语言叙事写法**（见 `references/visual_prompts.md`）。
 - **格式铁律（强制）**：`Storyboard.md` 中**每一条 Prompt 必须单独包裹在 ```` ```text ```` 代码块内**，**严禁使用 `>` 引用块**——既方便一键复制粘贴，也是 `scripts/brief_parser.py` 确定性解析的唯一契约（标题层级须严格遵循 `### Part A/B/C:` 与 `#### 插图 N:`）。
+- **落盘即自检（强制）**：写入 `Storyboard.md` 后，**立即运行** `python3 skills/wechat-director/scripts/brief_parser.py <Storyboard.md>`，确认输出任务数与规划的 AI 图片数一致后再向用户汇报。
 
 ---
 

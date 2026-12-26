@@ -187,3 +187,30 @@ def parse_visual_brief(file_path):
             })
 
     return title, tasks
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) < 2:
+        print("Usage: python3 brief_parser.py <Storyboard.md|storyboard.json>", file=sys.stderr)
+        sys.exit(2)
+
+    brief_path = Path(sys.argv[1])
+    if not brief_path.exists():
+        print(f"Error: File not found: {brief_path}", file=sys.stderr)
+        sys.exit(1)
+
+    parsed_title, parsed_tasks = parse_visual_brief(brief_path)
+    if not parsed_tasks:
+        print(
+            f"❌ Parse failed: 0 tasks found in {brief_path.name}. "
+            "Check headings (### Part A/B/C:, #### 插图 N:) and fenced ```text code blocks.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    print(f"✅ Parsed '{parsed_title}': {len(parsed_tasks)} task(s)")
+    for t in parsed_tasks:
+        ctx_flag = "yes" if t.get("context") else "no"
+        print(f"  - {t['suffix']} | {t['type']} | ip={t['use_ip']} | ctx={ctx_flag} | prompt_len={len(t['prompt'])}")
