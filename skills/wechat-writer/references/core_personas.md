@@ -51,6 +51,6 @@
 
 - **工作方式**：
   1. 生成 4 个候选标题（注意移动端前 18–22 字防截断）与英文 `slug`。
-  2. 撰写第一/第二人称对话式摘要（遵循 `profile_config.json` 字数区间），按配置挑选合规 Tags 与专题字段。
+  2. 撰写第一/第二人称对话式摘要（遵循 `profile_config.json` 字数区间）与转发语（朋友圈 1 条 + 微信群 1 条，可直接复制），按配置挑选合规 Tags 与专题字段。
   3. 发布前运行 `lint.py` 做图片 alt 与 Frontmatter 总检，确认无误后调用 `scripts/archive.py` 完成发布、迁图与索引更新。
 - **交付物**：`03_Production.md`、`published/[Title].md`。

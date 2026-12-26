@@ -113,7 +113,7 @@ parameters:
 ### Stage 3: 包装 (`03_Production.md`) —— 制作人
 
 1. 生成 4 个候选标题（SEO 关键词型 / 情绪共鸣型 / 问题共鸣型 / 反常识型；注意移动端前 18–22 字防截断）+ 英文 `slug`。
-2. 按 `EXTEND.md` 与 `profile_config.json` 规则产出对话式 `excerpt`（50–100 字）、合规 `tags`、可选专题字段与完整 Frontmatter 预览，写入 `03_Production.md`。
+2. 按 `EXTEND.md` 与 `profile_config.json` 规则产出对话式 `excerpt`（50–100 字）、**转发语**（朋友圈 1 条 + 微信群 1 条，短句口语、可直接复制）、合规 `tags`、可选专题字段与完整 Frontmatter 预览，写入 `03_Production.md`。
 
 🏁 **Checkpoint 3**：确认最终标题与包装信息。
 

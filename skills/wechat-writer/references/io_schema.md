@@ -17,7 +17,7 @@
 | **Step 1.5** | `SEO_Report.md`         | **SEO 关键词报告**（Stage 1 中间产物）。<br>包含：种子词、候选词（指数/趋势/适合位置）、新词更新到积累库的记录，以及本轮 `采用 / weak-signal / skip SEO化` 的原始判断依据。<br>用途：留存调研证据；下游不得绕过 `01_Plan.md` 直接消费本文件。 |
 | **Step 2**   | `02_Draft.md`          | **正文稿**。<br>包含：完整文章正文，并按 `01_Plan.md` 的 `SEO 决策卡` 自然吸收关键词约束。<br>*注：批评意见和修改指令可作为批注附在文末。*<br>用途：内容质量验收。                                 | 审核文章内容<br>检查 AI 味 |
 | **Step 2.5** | `Directive_*.md`       | **综改指令**。<br>包含：主编针对初稿的修改指令。<br>用途：指导主笔进行修改。                                                    | 确认修改方向            |
-| **Step 3**   | `03_Production.md`     | **制作包**。<br>包含：<br>- 4个候选标题<br>- 摘要 (Excerpt)<br>- Tags<br>并基于 `01_Plan.md` 的 `SEO 决策卡` 完成包装。<br>用途：发布前的包装准备。                         | 选定标题              |
+| **Step 3**   | `03_Production.md`     | **制作包**。<br>包含：<br>- 4个候选标题<br>- 摘要 (Excerpt)<br>- 转发语（朋友圈 + 微信群）<br>- Tags<br>并基于 `01_Plan.md` 的 `SEO 决策卡` 完成包装。<br>用途：发布前的包装准备。                         | 选定标题              |
 | **Step 4**   | `published/[Title].md` | **发布稿**。<br>包含：Frontmatter + 最终正文；正文图片已完成 SEO 显示名检查，并保留 Obsidian 图片尺寸参数。个人网站生成时再清理 alt 中的尺寸参数。                                                            | 确认归档成功            |
 
 ## 📝 草稿元数据标准 (Draft Header)
