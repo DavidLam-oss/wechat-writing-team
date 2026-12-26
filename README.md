@@ -25,9 +25,9 @@
 | **wechat-director (v3.0.0)** | `/draw` | 通用视觉导演 + `EXTEND.md` 品牌解耦：虚实分镜（电影感 + 认知草图 + `[真实截图位]`，支持 `storyboard.json`）→ 1:1 清晰中文侧边栏 → 显式渠道选择 → **Vision QA 视觉自检** + 规格验收 + 拼封面/注入 |
 | **wechat-official-batch-download** | — | 素材采集：批量下载公众号文章，保留 HTML / Markdown / 图片 / 元数据，构建可追溯语料库 |
 
-![WeChat Writer 工作流（v3.7.0）](assets/wechat_writer_flow_wide_clean_v37.png)
+![WeChat Writer 工作流（v4.0.0）](assets/wechat_writer_flow_v40.jpg)
 
-![WeChat Director 工作流（v2.5.1）](assets/wechat_director_flow_wide_clean_v251.png)
+![WeChat Director 工作流（v3.0.0）](assets/wechat_director_flow_v30.jpg)
 
 ---
 
