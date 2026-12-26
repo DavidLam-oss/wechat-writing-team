@@ -60,13 +60,21 @@ def _extract_gpt_image2_result(data):
 
 
 def _download_image_bytes(image_url):
-    if REQUESTS_AVAILABLE:
-        response = requests.get(image_url, timeout=120, proxies={"http": None, "https": None})
-        response.raise_for_status()
-        return response.content
+    for attempt in range(5):
+        try:
+            if REQUESTS_AVAILABLE:
+                response = requests.get(image_url, timeout=120, proxies={"http": None, "https": None})
+                response.raise_for_status()
+                return response.content
 
-    with urllib.request.urlopen(image_url, timeout=120) as resp:
-        return resp.read()
+            with urllib.request.urlopen(image_url, timeout=120) as resp:
+                return resp.read()
+        except Exception as e:
+            if attempt < 4:
+                logger.info(f"[GPT-Image2] Download glitch ({e}), retrying in 3s...")
+                time.sleep(3)
+                continue
+            raise
 
 
 def _poll_gpt_image2_task(api_config, task_id):
@@ -78,14 +86,18 @@ def _poll_gpt_image2_task(api_config, task_id):
     }
     for _ in range(80):
         time.sleep(3)
-        if REQUESTS_AVAILABLE:
-            response = requests.get(task_url, headers=headers, timeout=30, proxies={"http": None, "https": None})
-            response.raise_for_status()
-            result_data = response.json()
-        else:
-            poll_req = urllib.request.Request(task_url, headers=headers)
-            with urllib.request.urlopen(poll_req, timeout=30) as resp:
-                result_data = json.load(resp)
+        try:
+            if REQUESTS_AVAILABLE:
+                response = requests.get(task_url, headers=headers, timeout=30, proxies={"http": None, "https": None})
+                response.raise_for_status()
+                result_data = response.json()
+            else:
+                poll_req = urllib.request.Request(task_url, headers=headers)
+                with urllib.request.urlopen(poll_req, timeout=30) as resp:
+                    result_data = json.load(resp)
+        except Exception as e:
+            logger.info(f"[GPT-Image2] Poll network glitch ({e}), retrying in 3s...")
+            continue
 
         status_data = result_data.get("data", result_data)
         if not isinstance(status_data, dict):

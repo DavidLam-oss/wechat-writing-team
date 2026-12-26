@@ -29,7 +29,7 @@ ASPECT_RATIOS = {
 }
 
 
-DIRECTOR_VERSION = "2.5.0"
+DIRECTOR_VERSION = "3.0.0"
 
 # IP 参考图所在目录。刻意只在这里推算一次：本模块位于 scripts/ 下，
 # 深度天然正确；providers/ 子包内的模块若各自推算 __file__，必然少算一层。

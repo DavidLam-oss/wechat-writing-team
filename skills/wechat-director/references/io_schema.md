@@ -1,18 +1,13 @@
-# WeChat Director I/O Schema
+# WeChat Director I/O Schema (v3.0 — 开源便携版)
 
 ## 📁 输入规范 (Input)
 
-1.  **Draft Article (`02_Draft.md`)**
-    *   完整 Markdown 正文内容。
-    *   或已归档的 `published/[Title].md`。
-    *   用途：提取画面意境、IP 出现的场景。
+1. **草稿或归档文章** (`<workspace>/articles/Project_[Title]/02_Draft.md` 或 `published/[Title].md`)
+2. **个人视觉配置** (`EXTEND.md` + `assets/IP_Reference.png`)
 
-## 📄 输出规范 (Output)
+## 📄 分镜规范（支持 `Storyboard.md` 与 `storyboard.json` 双格式）
 
-### 1. Storyboard (`Storyboard.md`)
-
-*   **Path**: 与 `02_Draft.md` 同级（项目根目录）。
-*   **Format**: Strict Markdown Structure (for script parsing).
+### 格式 A：`Storyboard.md`（人类审阅友好，向下兼容）
 
 ```markdown
 ## Visual Storyboard
@@ -20,62 +15,95 @@
 ### Part A: 主视觉 cover-main (2.35:1)
 (IP形象: 是)
 (视觉模式: 默认电影感)
-```
-[中文 Prompt: 场景描述, IP特征...]
+```text
+[自然语言 Prompt：宽银幕 2.35:1 场景叙事...]
 ```
 
 ### Part B: 侧边栏 cover-sidebar (1:1)
 (IP形象: 否)
 (视觉模式: 默认电影感)
-```
-[中文 Prompt: 纯色背景 + 总结文字...]
+```text
+[自然语言 Prompt：1:1 纯色高对比背景 + 4-6 个清晰中文汉字上下两行排版...]
 ```
 
 ### Part C: 内文配图 illustration
-#### 插图 1: ...
+#### 插图 1: 本地仓库与云端橱窗分工
 (IP形象: 是)
-(视觉模式: 默认电影感|认知草图)
+(视觉模式: 认知草图)
+```text
+[自然语言 Prompt：3:4 认知草图叙事...]
 ```
-[中文 Prompt: 动作描述...]
-```
-> Context: "原文上一段落的最后一句（用于定位插入点）"
+> Context: "原文上一段落的最后一句（用于唯一锚定插入点）"
+
+#### 插图 2: 插件配置界面实拍
+(类型: 真实截图位)
+> 截图指引：打开设置页，展示同步参数配置区（脚本自动跳过，不调用 AI 生图）
+> Context: "原文上一段落的最后一句"
 ```
 
-### 2. 图片 (Images)
+### 格式 B：`storyboard.json`（零正则解析风险，推荐复杂分镜使用）
 
-*   **Path**: 默认 `<项目>/zpicture.assets/`（可用 `--output-dir` 覆盖）。
-*   **命名**: 封面 `cover-main.jpg` / `cover-sidebar.jpg`；内文配图 `[Title]-illustration-01.jpg`。
-*   **规格**（单一来源 `scripts/image_validation.py`，尺寸取自 `director_core.ASPECT_RATIOS`）：
+```json
+{
+  "title": "文章标题",
+  "tasks": [
+    {
+      "type": "cover-main",
+      "use_ip": true,
+      "lens": "default-cinematic",
+      "prompt": "宽银幕 2.35:1 ..."
+    },
+    {
+      "type": "cover-sidebar",
+      "use_ip": false,
+      "lens": "typography-card",
+      "prompt": "1:1 纯色深蓝背景，居中两行超大白字：本地写作 / 云端橱窗..."
+    },
+    {
+      "type": "illustration",
+      "description": "本地仓库与云端橱窗分工",
+      "use_ip": true,
+      "lens": "cognitive-sketch",
+      "prompt": "3:4 竖屏认知草图...",
+      "context": "原文上一段落的最后一句"
+    },
+    {
+      "type": "screenshot",
+      "description": "插件配置界面实拍",
+      "guide": "打开设置页展示参数",
+      "context": "原文上一段落的最后一句"
+    }
+  ]
+}
+```
+> `type: "screenshot"` 或 Markdown 中的 `(类型: 真实截图位)` / `[真实截图位]` 会被 `brief_parser.py` 自动跳过。
 
-| 类型 | 尺寸 |
-| :-- | :-- |
-| cover-main | 1504 × 640 |
-| cover-sidebar | 1024 × 1024 |
-| illustration / quote | 768 × 1024（3:4） |
+---
 
 ## 🛠️ 脚本契约 (`scripts/visualize.py`)
 
-*   **Invoke**: Manual trigger by user or Agent.
-*   **Input**:
-    *   `--brief`: `Storyboard.md` (Must match Regex above).
-    *   `--draft`: `02_Draft.md` (Required for Injection & Cleanup).
-    *   `--workspace`: 文章工作区根（显式指定，规避自动检测歧义）。
-    *   `--list-providers`: 只列出已配置渠道 JSON，不生成、不收费。
-    *   `(视觉模式: ...)`: Optional planning metadata. Current script ignores this line; the selected lens must be reflected inside the Prompt text itself.
-*   **Logic**:
-    1.  **Parse**: Reads tasks and IP flags from Storyboard.
-    2.  **Health Check**: When `gemini-web` is preferred, validates login state first; if unavailable in `auto` mode, skips to fallback providers.
-    3.  **Generate**: Calls `gpt-image2` / `gemini`（按 `auto` 顺序回退），或显式指定的 `gemini-web`（injects IP ref if needed）。
-    4.  **Compress**: Optimizes images via TinyPNG (if configured).
-    5.  **Upload**: Puts illustrations to Tencent COS (if configured). Covers stay local.
-    6.  **Inject**: Inserts COS URLs into `Draft.md` after the `Context` sentence.
-    7.  **Retain**: 本项目**保留**本地原图（项目内原图由 writer `archive.py` 复制到 `published/zpicture.assets/`），不再删除。
-*   **Provider Notes**:
-    *   `--provider auto`: `gpt-image2` → `gemini`
-    *   `--provider gemini-web`: 必须显式指定；需要技能目录下 `vendor/baoyu-danger-gemini-web` 与本机 `bun`
-    *   `--gemini-web-login`: opens isolated Gemini Web login flow and exits
-    *   `gemini-web` runtime path: `~/.gemini/wechat-director/gemini-web/`（可用 `api_keys.json` 的 `gemini_web.runtime_dir` 覆盖）
-*   **Output**:
-    *   **Files**: `zpicture.assets/cover-main.jpg`、`zpicture.assets/[Title]-illustration-01.jpg`（本地保留）。
-    *   **Artifact**: `02_Draft.md` updated with image links.
-*   **Exit Codes**: `0` = 全部任务产出成功；`1` = 运行期失败；`2` = 用法错误。
+```bash
+# 查看可用渠道（只读）
+python3 skills/wechat-director/scripts/visualize.py --list-providers --workspace <工作区>
+
+# 模式 1（推荐）：原生生图 + Vision QA + validate_images.py 验收后，仅走确定性后处理与注入
+python3 skills/wechat-director/scripts/visualize.py \
+  --brief <项目>/Storyboard.md \
+  --draft <项目>/02_Draft.md \
+  --upload-only \
+  --workspace <工作区>
+
+# 模式 2：脚本 API 生图兜底（先落盘本地 zpicture.assets/ 供 Vision QA 验货）
+python3 skills/wechat-director/scripts/visualize.py \
+  --brief <项目>/Storyboard.md \
+  --provider auto \
+  --workspace <工作区>
+```
+
+### 真实行为契约（与代码 100% 对齐）
+- **输出目录**：默认 `<项目>/zpicture.assets/`（支持 `--output-dir` 覆盖）。
+- **Provider 路由**：
+  - `--provider auto`（默认）：固定顺序为 **`gpt-image2` → `gemini`**，失败自动回退。
+  - `--provider gemini-web`：仅在显式指定时使用，不进入 `auto`；需 `vendor/baoyu-danger-gemini-web` 与本机 `bun`，按图逐次调用；首次需运行 `--gemini-web-login`。
+- **后处理链路**：比例裁切（Pillow）→ 3.35:1 组合封面拼接（`cover-combined.jpg`）→ 可选 TinyPNG 压缩 → 可选 COS 上传 → 按 `Context` 锚点注入正文。
+- **退出码**：`0` = 全部任务产出成功；`1` = 运行期失败（配置/文件缺失、无任务或任一任务失败）；`2` = 参数用法错误。

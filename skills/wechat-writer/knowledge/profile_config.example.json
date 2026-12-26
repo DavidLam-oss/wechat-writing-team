@@ -1,0 +1,60 @@
+{
+  "profile_name": "my-wechat-profile",
+  "author": "YourName",
+  "frontmatter": {
+    "excerpt_min": 50,
+    "excerpt_max": 100,
+    "excerpt_hard_max": 120,
+    "tags_min": 2,
+    "tags_max": 4,
+    "allowed_tags": [],
+    "obsidian_required_tag": "",
+    "allowed_obsidian_sections": []
+  },
+  "lint": {
+    "forbidden_phrases": [
+      "说白了",
+      "意味着什么",
+      "这意味着",
+      "本质上",
+      "换句话说",
+      "不可否认",
+      "毋庸置疑",
+      "不言而喻",
+      "综上所述",
+      "总而言之",
+      "值得注意的是",
+      "不难发现",
+      "让我们来看看",
+      "稳稳地接住",
+      "情绪价值",
+      "干货",
+      "痛点",
+      "底层逻辑",
+      "颠覆",
+      "赛道"
+    ],
+    "warning_patterns": [
+      "不是.+?而是",
+      "不是说.+?而是",
+      "首先.+?其次.+?最后",
+      "搞定",
+      "狠狠[地]?"
+    ],
+    "forbid_em_dash": true,
+    "forbid_double_quotes": true,
+    "warn_fullwidth_colon": true,
+    "max_bold_span_chars": 45,
+    "max_bold_spans_per_1000_chars": 6,
+    "max_paragraph_chars": 220,
+    "bad_image_alt_prefixes": [
+      "Pasted image",
+      "Screenshot",
+      "CleanShot",
+      "IMG_",
+      "Gemini_",
+      "image",
+      "未命名"
+    ]
+  }
+}

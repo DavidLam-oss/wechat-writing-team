@@ -46,48 +46,87 @@ WHITELIST_OBSIDIAN_SECTIONS = {
 }
 
 
-def validate_frontmatter_rules(fm, title=""):
+def load_profile_config(workspace_root=None):
+    """按优先级加载 profile_config.json：工作区 knowledge > 技能目录 knowledge > 空配置。"""
+    candidates = []
+    if workspace_root:
+        candidates.append(Path(workspace_root) / "knowledge" / "profile_config.json")
+    candidates.append(Path(__file__).resolve().parent.parent / "knowledge" / "profile_config.json")
+    for path in candidates:
+        if path.exists():
+            try:
+                return json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                return {}
+    return {}
+
+
+def validate_frontmatter_rules(fm, title="", workspace_root=None, profile_config=None):
     """校验博客/公众号 Frontmatter 规则，返回警告列表。
 
-    1. excerpt：50-100 字（>120 为硬上限）。
-    2. tags：2-4 个，且必须严格取自 36 个官方白名单。
-    3. Obsidian 相关文章：tags 必须含 'Obsidian'；obsidianSection 必须为 8 个合法值之一。
+    若工作区或技能目录存在 profile_config.json，优先读取其中的白名单与字数区间；
+    否则使用默认规则，保持完全向下兼容。
     """
+    cfg = (
+        profile_config
+        if profile_config is not None
+        else load_profile_config(workspace_root=workspace_root)
+    )
+    fm_cfg = cfg.get("frontmatter", {}) if isinstance(cfg, dict) else {}
+
+    excerpt_min = int(fm_cfg.get("excerpt_min", 50))
+    excerpt_max = int(fm_cfg.get("excerpt_max", 100))
+    excerpt_hard_max = int(fm_cfg.get("excerpt_hard_max", 120))
+    tags_min = int(fm_cfg.get("tags_min", 2))
+    tags_max = int(fm_cfg.get("tags_max", 4))
+    allowed_tags = (
+        set(fm_cfg["allowed_tags"])
+        if "allowed_tags" in fm_cfg
+        else WHITELIST_TAGS
+    )
+    allowed_sections = (
+        set(fm_cfg["allowed_obsidian_sections"])
+        if "allowed_obsidian_sections" in fm_cfg
+        else WHITELIST_OBSIDIAN_SECTIONS
+    )
+    obsidian_required_tag = fm_cfg.get("obsidian_required_tag", "Obsidian")
+
     warnings = []
 
     excerpt = "" if fm.get('excerpt') is None else str(fm.get('excerpt')).strip()
     excerpt_len = len(excerpt)
-    if excerpt_len > 120:
-        warnings.append(f"⚠️ Excerpt length is {excerpt_len} (>120). Please shorten it in Stage 3.")
-    elif excerpt_len < 50 or excerpt_len > 100:
-        warnings.append(f"⚠️ Excerpt length is {excerpt_len} (expected 50-100 chars for blog frontmatter).")
+    if excerpt_len > excerpt_hard_max:
+        warnings.append(f"⚠️ Excerpt length is {excerpt_len} (>{excerpt_hard_max}). Please shorten it in Stage 3.")
+    elif excerpt_len < excerpt_min or excerpt_len > excerpt_max:
+        warnings.append(f"⚠️ Excerpt length is {excerpt_len} (expected {excerpt_min}-{excerpt_max} chars for blog frontmatter).")
 
     raw_tags = fm.get('tags')
     if not isinstance(raw_tags, list):
-        warnings.append("⚠️ Frontmatter 'tags' must be a list containing 2-4 tags from the whitelist.")
+        warnings.append(f"⚠️ Frontmatter 'tags' must be a list containing {tags_min}-{tags_max} tags from the whitelist.")
         tags_list = []
     else:
         tags_list = [str(t).strip() for t in raw_tags if str(t).strip()]
-        if not (2 <= len(tags_list) <= 4):
-            warnings.append(f"⚠️ Tags count is {len(tags_list)} (expected 2-4 tags).")
-        invalid_tags = [t for t in tags_list if t not in WHITELIST_TAGS]
-        if invalid_tags:
-            warnings.append(f"⚠️ Invalid tag(s) found: {invalid_tags}. Must be strictly chosen from the 36 official whitelist tags.")
+        if not (tags_min <= len(tags_list) <= tags_max):
+            warnings.append(f"⚠️ Tags count is {len(tags_list)} (expected {tags_min}-{tags_max} tags).")
+        if allowed_tags:
+            invalid_tags = [t for t in tags_list if t not in allowed_tags]
+            if invalid_tags:
+                warnings.append(f"⚠️ Invalid tag(s) found: {invalid_tags}. Must be strictly chosen from the {len(allowed_tags)} official whitelist tags.")
 
     raw_section = fm.get('obsidianSection', '')
     obsidian_section = raw_section.strip() if isinstance(raw_section, str) else ''
 
-    is_obsidian_related = (
-        'obsidian' in str(title).lower() or
-        bool(obsidian_section) or
-        any('obsidian' in t.lower() for t in tags_list)
-    )
+    if obsidian_required_tag:
+        is_obsidian_related = (
+            'obsidian' in str(title).lower() or
+            bool(obsidian_section) or
+            any('obsidian' in t.lower() for t in tags_list)
+        )
+        if is_obsidian_related and obsidian_required_tag not in tags_list:
+            warnings.append(f"⚠️ Obsidian-related article must include '{obsidian_required_tag}' in tags.")
 
-    if is_obsidian_related and "Obsidian" not in tags_list:
-        warnings.append("⚠️ Obsidian-related article must include 'Obsidian' in tags.")
-
-    if obsidian_section and obsidian_section not in WHITELIST_OBSIDIAN_SECTIONS:
-        allowed_list = sorted(list(WHITELIST_OBSIDIAN_SECTIONS))
+    if obsidian_section and allowed_sections and obsidian_section not in allowed_sections:
+        allowed_list = sorted(list(allowed_sections))
         warnings.append(f"⚠️ Invalid obsidianSection: '{obsidian_section}'. Allowed values: {allowed_list}")
 
     return warnings

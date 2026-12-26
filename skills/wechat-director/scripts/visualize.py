@@ -451,7 +451,7 @@ def _provider_status(api_config):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--brief", help="Path to Storyboard.md")
+    parser.add_argument("--brief", help="Path to Storyboard.md or storyboard.json")
     parser.add_argument("--draft", help="Path to Draft.md for injection")
     parser.add_argument("--output-dir")
     parser.add_argument("--workspace", help="文章工作区根（显式指定，规避自动检测歧义）")

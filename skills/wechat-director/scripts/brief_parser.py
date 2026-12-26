@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
-"""WeChat Director —— Storyboard 解析器。"""
+"""WeChat Director —— Storyboard 双格式解析器（支持 Storyboard.md 与 storyboard.json）。"""
+import json
 import re
 from pathlib import Path
 
 from director_core import (ASPECT_RATIOS, check_ip_requirement, clean_prompt,
                            sanitize_filename)
+
+SCREENSHOT_MARKER_RE = re.compile(
+    r'(?:类型\s*[:：]\s*真实截图位?|\[真实截图位?\]|screenshot\s*slot)',
+    re.IGNORECASE,
+)
+
 
 def extract_context(text_block):
     match = re.search(r'>\s*Context\s*[:：]\s*["“](.*?)["”]', text_block, re.IGNORECASE | re.DOTALL)
@@ -16,17 +23,87 @@ def extract_context(text_block):
     return None
 
 
+def _parse_json_brief(file_path):
+    """解析结构化 storyboard.json（零正则漂移风险，自动跳过 screenshot 槽位）。"""
+    path = Path(file_path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+
+    raw_title = data.get("title") or path.parent.name or path.stem
+    title = sanitize_filename(str(raw_title))
+
+    tasks = []
+    illustration_count = 0
+
+    for item in data.get("tasks", []):
+        if not isinstance(item, dict):
+            continue
+        task_type = str(item.get("type", "illustration")).strip().lower()
+        if task_type in ("screenshot", "real-screenshot", "capture"):
+            continue
+
+        prompt = clean_prompt(str(item.get("prompt", "")))
+        if not prompt:
+            continue
+
+        if task_type == "cover-main":
+            dims = ASPECT_RATIOS["cover-main"]
+            tasks.append({
+                "type": "cover-main",
+                "prompt": prompt,
+                "width": dims["width"],
+                "height": dims["height"],
+                "suffix": "cover-main",
+                "use_ip": bool(item.get("use_ip", False)),
+                "context": None,
+            })
+        elif task_type == "cover-sidebar":
+            dims = ASPECT_RATIOS["cover-sidebar"]
+            tasks.append({
+                "type": "cover-sidebar",
+                "prompt": prompt,
+                "width": dims["width"],
+                "height": dims["height"],
+                "suffix": "cover-sidebar",
+                "use_ip": bool(item.get("use_ip", False)),
+                "context": None,
+            })
+        else:
+            illustration_count += 1
+            dims = ASPECT_RATIOS.get(task_type, ASPECT_RATIOS["illustration"])
+            raw_desc = str(item.get("description", "") or "")
+            description = re.sub(r'[<>:"/\\|?*]', '', raw_desc).strip()
+            context = item.get("context")
+            if isinstance(context, str):
+                context = context.strip() or None
+            tasks.append({
+                "type": "illustration",
+                "prompt": prompt,
+                "width": dims["width"],
+                "height": dims["height"],
+                "suffix": item.get("suffix") or f"illustration-{illustration_count:02d}",
+                "use_ip": bool(item.get("use_ip", False)),
+                "context": context,
+                "description": description,
+            })
+
+    return title, tasks
+
+
 def parse_visual_brief(file_path):
-    with open(file_path, "r", encoding="utf-8") as f:
+    path = Path(file_path)
+    if path.suffix.lower() == ".json":
+        return _parse_json_brief(path)
+
+    with open(path, "r", encoding="utf-8") as f:
         content = f.read()
 
     # 1. Base title from filename
-    filename_title = sanitize_filename(Path(file_path).stem)
+    filename_title = sanitize_filename(path.stem)
     title = filename_title
 
     # 2. Fallback: If filename is generic "Storyboard", use parent directory name (Project Name)
     if title.lower() == "storyboard":
-        parent_dir = Path(file_path).parent.name
+        parent_dir = path.parent.name
         if parent_dir:
             title = sanitize_filename(parent_dir)
 
@@ -80,7 +157,9 @@ def parse_visual_brief(file_path):
         for block in re.finditer(r'####\s*插图\s*\d+.*?(?=####\s*插图|##|\Z)', section_text, re.DOTALL):
             block_text = block.group(0)
 
-            # Extract Description
+            if SCREENSHOT_MARKER_RE.search(block_text):
+                continue
+
             desc_match = re.match(r'####\s*插图\s*\d+[:：]?\s*(.*)', block_text)
             description = ""
             if desc_match:

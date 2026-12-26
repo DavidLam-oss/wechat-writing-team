@@ -47,6 +47,13 @@ api_keys.yaml
 api_keys.yml
 api_keys.json
 *.local.json
+_temp_*.json
+
+# Personal override layer (copy EXTEND.example.md -> EXTEND.md locally)
+skills/*/EXTEND.md
+skills/wechat-writer/knowledge/profile_config.json
+skills/wechat-writer/knowledge/experience_log.md
+skills/wechat-writer/knowledge/_inbox
 
 # Misc
 *.log

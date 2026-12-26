@@ -21,8 +21,8 @@
 
 | 技能 | 入口 | 做什么 |
 |:--|:--|:--|
-| **wechat-writer** | `/interview` `/write` `/sprout` `/harvest` | 写作流水线：发芽 → 访谈挖掘 → 策划 → 撰写 → **四层审校**（L1 硬规则 / L2 风格一致性 / L3 内容成立度 / L4 老友感终审）→ 制作包装 → 归档 |
-| **wechat-director** | `/draw` | 视觉导演 4 步：分镜设计（默认电影感 + 认知草图双镜头）→ **出图渠道决策（强制显式选择）** → 批量生图 + 注入正文 + 拼封面 → 图片交付验收 |
+| **wechat-writer (v4.0.0)** | `/interview` `/write` `/sprout` `/harvest` | 通用写作框架 + `EXTEND.md` 个人资产解耦：快慢双车道（`--fast` / 深度车道）→ 零依赖契约门 `lint.py` → 独立只读子代理审校（L3/L4 + 事实保真核对）→ 文风真迹锚点 → 归档 |
+| **wechat-director (v3.0.0)** | `/draw` | 通用视觉导演 + `EXTEND.md` 品牌解耦：虚实分镜（电影感 + 认知草图 + `[真实截图位]`，支持 `storyboard.json`）→ 1:1 清晰中文侧边栏 → 显式渠道选择 → **Vision QA 视觉自检** + 规格验收 + 拼封面/注入 |
 | **wechat-official-batch-download** | — | 素材采集：批量下载公众号文章，保留 HTML / Markdown / 图片 / 元数据，构建可追溯语料库 |
 
 ![WeChat Writer 工作流（v3.7.0）](assets/wechat_writer_flow_wide_clean_v37.png)
@@ -40,39 +40,40 @@
 ├── assets/                    # 工作流示意图（source/ 为可重渲染的 HTML 源 + render.py）
 └── skills/
     ├── wechat-writer/
-    │   ├── SKILL.md           # 主入口（Skill 触发点）
+    │   ├── SKILL.md           # 主入口（v4.0.0 通用框架，支持快慢双车道）
+    │   ├── EXTEND.example.md  # ⭐ 个人资产配置模板（复制为 EXTEND.md 本地覆盖，不入 git）
     │   ├── agents/            # Codex 适配（openai.yaml）
     │   ├── scripts/           # 全部纯标准库实现
+    │   │   ├── lint.py              # ⭐ L1 契约门（禁词 / 标点 / 加粗密度 / 图片 alt / Frontmatter）
     │   │   ├── workspace.py         # ⭐ 工作区根解析（跨平台）
     │   │   ├── config_check.py      # ⭐ 首次使用前运行：环境检测
     │   │   ├── console_encoding.py  # Windows 控制台编码兜底
-    │   │   ├── cleaner.py           # 素材清洗
-    │   │   ├── research.py          # 事实核查
-    │   │   ├── review_toolkit.py    # 四层审校 + 综改指令
     │   │   ├── article_assets.py    # 稿件图片引用解析与可移植复制
     │   │   ├── archive.py           # 归档 + 图片复制 + 索引更新
     │   │   ├── material_store.py    # 素材 / Seed 落盘（需用户确认）
-    │   │   └── memory_store.py      # 团队记忆写入（需用户确认）
-    │   ├── references/         # 角色人设 / 流程规范 / 模板 / IO 规范
-    │   ├── knowledge/          # 随技能分发的规则与模板（个人数据请放工作区）
-    │   └── tests/              # 回归测试（unittest）
+    │   │   ├── memory_store.py      # 团队记忆写入（需用户确认）
+    │   │   └── cleaner.py / research.py / review_toolkit.py  # 旧版 JSON 渲染脚本（向下兼容）
+    │   ├── references/         # 角色人设 / subagent_critic / 流程规范 / 模板 / IO 规范
+    │   ├── knowledge/          # 规则模板（含 profile_config.example.json / style_anchors/）
+    │   └── tests/              # 回归测试（unittest，含 test_lint.py）
     ├── wechat-director/
-    │   ├── SKILL.md
+    │   ├── SKILL.md           # 主入口（v3.0.0：虚实分镜 + Vision QA + 1:1 清晰中文侧边栏）
+    │   ├── EXTEND.example.md  # ⭐ 视觉品牌配置模板（复制为 EXTEND.md 本地覆盖）
     │   ├── agents/
-    │   ├── assets/IP_Reference.png  # IP 参考图
+    │   ├── assets/IP_Reference.png  # 示例 IP 参考图（可按 EXTEND.md 替换为自有 IP）
     │   ├── scripts/           # 已按职责拆分（visualize 为 CLI 入口）
     │   │   ├── visualize.py         # 生图 / 压缩 / 上传 COS / 注入 编排
     │   │   ├── director_core.py     # 基础设施：常量表 / 路径解析 / 配置
-    │   │   ├── brief_parser.py      # Storyboard 解析
+    │   │   ├── brief_parser.py      # Storyboard.md / storyboard.json 双格式解析（自动跳过真实截图位）
     │   │   ├── workspace.py         # 工作区根解析
     │   │   ├── config_check.py      # 环境与渠道检测
     │   │   ├── console_encoding.py  # Windows 控制台编码兜底
     │   │   ├── validate_images.py   # Agent/平台出图后的交付验收
     │   │   ├── image_validation.py  # 图片规格单一来源
     │   │   ├── obsidian_bridge.py   # Obsidian CLI 桥接（可选）
-    │   │   └── providers/           # gemini / gpt-image2 适配器（siliconflow 保留但未接入选择路径）
-    │   ├── references/
-    │   └── tests/              # 32 条行为护栏
+    │   │   └── providers/           # gemini / gpt-image2 适配器（含网络重试加固）
+    │   ├── references/         # 现代自然语言 visual_prompts.md（v4.0）与 io_schema.md
+    │   └── tests/              # 34 条行为护栏
     └── wechat-official-batch-download/
         ├── SKILL.md
         ├── agents/

@@ -181,6 +181,61 @@ class TestParseVisualBrief(unittest.TestCase):
                          [True, False, True, False, True, False, True, True])
         self.assertEqual(len([t for t in exp["tasks"] if t.get("context")]), 6)
 
+    def test_json_brief_and_screenshot_slot_skipped(self):
+        """v3.0.0：支持 storyboard.json 解析并自动跳过 screenshot 真实截图位。"""
+        payload = {
+            "title": "JSON 测试",
+            "tasks": [
+                {"type": "cover-main", "use_ip": True, "prompt": "宽银幕封面场景叙事"},
+                {"type": "cover-sidebar", "use_ip": False, "prompt": "纯色背景居中四字标题"},
+                {"type": "screenshot", "description": "软件实拍", "context": "忽略这句"},
+                {
+                    "type": "illustration",
+                    "description": "认知草图",
+                    "use_ip": True,
+                    "prompt": "竖屏认知草图低科技隐喻",
+                    "context": "原文锚点句子",
+                },
+            ],
+        }
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "storyboard.json"
+            p.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            title, tasks = _sym("parse_visual_brief")(p)
+        self.assertEqual(title, "JSON-测试")
+        self.assertEqual(len(tasks), 3)
+        self.assertEqual([t["type"] for t in tasks], ["cover-main", "cover-sidebar", "illustration"])
+        self.assertEqual(tasks[2]["suffix"], "illustration-01")
+        self.assertEqual(tasks[2]["context"], "原文锚点句子")
+        self.assertEqual(tasks[2]["description"], "认知草图")
+
+    def test_markdown_screenshot_slot_skipped(self):
+        """v3.0.0：Storyboard.md 中的 (类型: 真实截图位) 自动跳过。"""
+        md = """## Visual Storyboard
+
+### Part C: 内文配图 illustration
+#### 插图 1: 真实界面截图
+(类型: 真实截图位)
+```text
+即使有代码块也应跳过
+```
+> Context: "第一段结尾"
+
+#### 插图 2: 概念隐喻图
+(IP形象: 是)
+```text
+3:4 竖屏认知草图，角色拉开抽屉。
+```
+> Context: "第二段结尾"
+"""
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "Storyboard.md"
+            p.write_text(md, encoding="utf-8")
+            _, tasks = _sym("parse_visual_brief")(p)
+        self.assertEqual(len(tasks), 1)
+        self.assertEqual(tasks[0]["description"], "概念隐喻图")
+        self.assertEqual(tasks[0]["suffix"], "illustration-01")
+
 
 class TestPipelineLogic(unittest.TestCase):
     """VisualPipeline 的纯逻辑（不碰网络 / 生图）。"""
@@ -235,7 +290,8 @@ class TestModuleContract(unittest.TestCase):
         })
 
     def test_director_version(self):
-        self.assertEqual(_sym("DIRECTOR_VERSION"), "2.5.0")
+        # 2026-12-26 有意升版：v3.0.0（EXTEND.md 解耦 + Vision QA + storyboard.json + 真实截图位）
+        self.assertEqual(_sym("DIRECTOR_VERSION"), "3.0.0")
 
     def test_workspace_root_resolves_by_structure_markers(self):
         """2026-10-06 **有意变更**：不再「按脚本位置向上推算仓库根」。
