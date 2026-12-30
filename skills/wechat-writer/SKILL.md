@@ -1,7 +1,7 @@
 ---
 name: wechat-writer
-version: 4.0.0
-description: 微信公众号写作全流程通用框架 Skill (v4.0.0)。采用「框架层与个人资产解耦（EXTEND.md）」架构，支持快慢双车道（Fast / Deep Track）、零依赖 Python 契约门（scripts/lint.py）、独立只读子代理审校（L3/L4 + 事实保真核对）、文风真迹锚点（Few-shot）、剪藏找料、素材发芽（/sprout / /harvest）与标准化归档发布。当用户要求写公众号文章、访谈挖掘、整理素材、外部素材发芽或归档发布时触发。
+version: 4.1.0
+description: 微信公众号写作全流程通用框架 Skill (v4.1.0)。采用「框架层与个人资产解耦（EXTEND.md）」架构，支持快慢双车道（Fast / Deep Track）、零依赖 Python 契约门（scripts/lint.py）、独立只读子代理审校（L3/L4 + 陌生读者冷启动 + 事实保真核对）、文风真迹锚点（Few-shot）、剪藏找料、素材发芽（/sprout / /harvest）与标准化归档发布。当用户要求写公众号文章、访谈挖掘、整理素材、外部素材发芽或归档发布时触发。
 triggers:
   - /write
   - /写作
@@ -34,7 +34,7 @@ parameters:
     description: 从指定阶段继续 (0:Interview, 1:Plan, 2:Draft, 3:Production, 4:Archive)
 ---
 
-# WeChat Writer v4.0.0（通用写作框架）
+# WeChat Writer v4.1.0（通用写作框架）
 
 **设计哲学**：软的能力还给模型（推理、叙事、品味），硬的校验收归代码（`lint.py` 契约门 + `archive.py` 归档），审校交给零上下文偏误的独立只读子代理。
 
@@ -64,7 +64,7 @@ parameters:
 | :--- | :--- | :--- |
 | **`/interview`** | 想法模糊，冷启动挖掘 | 首席记者 (Lyra) 5–10 轮高保真苏格拉底追问 → 落盘 `_source/Raw_[Title].md`（保留口语原汁原味，禁止总结润色）→ 进入 `/write` |
 | **`/sprout` / `/harvest`** | 只有感想缺外部案例、或热点嫁接 | 绑定 `Project_[Title]`，按 `references/routine_sprout.md` 分类拦截（`concept` 必追问、`trend` 走定位卡四问嫁接通道）→ 生成 `_source/Seeds/Seed_[Topic].md`（晋升长期库经 `scripts/material_store.py` 确认） |
-| **`/write --fast`（轻快车道）** | 随笔、短评、工具快评、已有完整草稿/成熟访谈 | 跳过 `01_Plan.md` 与独立 SEO 报告 → 简短核对「人机边界 + 核心观点」→ 直接起草 `02_Draft.md` → `lint.py` + 独立审校 → 包装归档 |
+| **`/write --fast`（轻快车道）** | 随笔、短评、工具快评、已有完整草稿/成熟访谈 | 跳过 `01_Plan.md` 与独立 SEO 报告 → 简短核对「人机边界 + 核心观点 + **前 150 字陌生读者抓手**」→ 直接起草 `02_Draft.md` → `lint.py` + 独立审校 → 包装归档 |
 | **`/write`（深度车道，默认）** | 教程、方法论、深度复盘、现象拆解 | 完整 Stage 1 → Stage 2 → Stage 3 → Stage 4 |
 
 > 若用户输入素材已经很完整或明显属于短随笔，Agent 应主动建议走 **轻快车道**，不强迫跑重型仪式。
@@ -103,7 +103,7 @@ parameters:
    - 运行 `python3 skills/wechat-writer/scripts/lint.py <项目>/02_Draft.md --workspace <工作区>`。
    - 退出码非 `0`（命中 L1 禁词、破折号、双引号、坏图片 alt 等）→ 直接原地修完并重跑，直到 `PASS`。
 3. **Step 2B · 独立只读子代理审校（罗永浩）** ⚡ 必跑：
-   - 按 `references/subagent_critic.md` 派发**零历史上下文只读子代理**，聚焦三件事：① 对照 `_source/` 做数字/时间线/亲历**保真核对**；② L3 内容成立度；③ L4 老友感终审。
+   - 按 `references/subagent_critic.md` 派发**零历史上下文只读子代理**，聚焦三件事：① 对照 `_source/` 做数字/时间线/亲历**保真核对**；② L3 内容成立度（含**陌生读者冷启动必答**）；③ L4 老友感终审。
    - 主笔根据返回的 Top 3–5 优先修改清单直接修订 `02_Draft.md`，修完再跑一次 `lint.py` 确认无回归。
 
 🏁 **Checkpoint 2 (STOP)**：请用户审核 `02_Draft.md`。定稿后如需配图，提示转 `/draw`。

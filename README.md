@@ -21,7 +21,7 @@
 
 | 技能 | 入口 | 做什么 |
 |:--|:--|:--|
-| **wechat-writer (v4.0.0)** | `/interview` `/write` `/sprout` `/harvest` | 通用写作框架 + `EXTEND.md` 个人资产解耦：快慢双车道（`--fast` / 深度车道）→ 零依赖契约门 `lint.py` → 独立只读子代理审校（L3/L4 + 事实保真核对）→ 文风真迹锚点 → 归档 |
+| **wechat-writer (v4.1.0)** | `/interview` `/write` `/sprout` `/harvest` | 通用写作框架 + `EXTEND.md` 个人资产解耦：快慢双车道（`--fast` / 深度车道）→ 零依赖契约门 `lint.py` → 独立只读子代理审校（L3/L4 + 陌生读者冷启动 + 事实保真核对）→ 文风真迹锚点 → 归档 |
 | **wechat-director (v3.0.0)** | `/draw` | 通用视觉导演 + `EXTEND.md` 品牌解耦：虚实分镜（电影感 + 认知草图 + `[真实截图位]`，支持 `storyboard.json`）→ 1:1 清晰中文侧边栏 → 显式渠道选择 → **Vision QA 视觉自检** + 规格验收 + 拼封面/注入 |
 | **wechat-official-batch-download** | — | 素材采集：批量下载公众号文章，保留 HTML / Markdown / 图片 / 元数据，构建可追溯语料库 |
 
@@ -40,7 +40,7 @@
 ├── assets/                    # 工作流示意图（source/ 为可重渲染的 HTML 源 + render.py）
 └── skills/
     ├── wechat-writer/
-    │   ├── SKILL.md           # 主入口（v4.0.0 通用框架，支持快慢双车道）
+    │   ├── SKILL.md           # 主入口（v4.1.0 通用框架，支持快慢双车道）
     │   ├── EXTEND.example.md  # ⭐ 个人资产配置模板（复制为 EXTEND.md 本地覆盖，不入 git）
     │   ├── agents/            # Codex 适配（openai.yaml）
     │   ├── scripts/           # 全部纯标准库实现
